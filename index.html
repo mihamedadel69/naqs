@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نواقص الفرع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --ink:#14202b; --muted:#5d6b78; --line:#e1e6ea;
+  --ok-bg:#e3f4ea; --ok-ink:#116236; --ok-line:#9bd3b2;
+  --no-bg:#fde7e5; --no-ink:#a11f16; --no-line:#f0a8a2;
+  --accent:#0f6b5c; --accent-ink:#ffffff; --wa:#1f9d55;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#10161b; --card:#182028; --ink:#e8eef2; --muted:#9aa8b3; --line:#2a353f;
+    --ok-bg:#16382a; --ok-ink:#8fe0b2; --ok-line:#2c6a4a;
+    --no-bg:#43201d; --no-ink:#ffb4ac; --no-line:#7a3a35;
+    --accent:#2bb39d; --accent-ink:#06211c; --wa:#34c274;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Cairo",Tahoma,"Segoe UI",system-ui,sans-serif;
+  font-size:16px; line-height:1.5;
+  padding:16px 14px 110px; max-width:640px; margin:0 auto;
+}
+h1{font-size:20px;margin:0 0 12px;font-weight:700}
+label.lbl{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+input[type=text]{
+  width:100%; height:46px; font:inherit; color:var(--ink);
+  background:var(--card); border:1px solid var(--line); border-radius:10px; padding:0 12px;
+}
+input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1}
+.add button{height:46px;padding:0 18px;background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+
+.sec{font-size:14px;font-weight:600;color:var(--muted);margin:22px 2px 6px}
+.group{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.nm{flex:1;font-size:15px}
+.bt{display:flex;gap:6px}
+.bt button{min-width:66px;height:38px;font-size:14px;padding:0 8px;color:var(--muted)}
+.bt button.y{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line);font-weight:600}
+.bt button.n{background:var(--no-bg);color:var(--no-ink);border-color:var(--no-line);font-weight:600}
+.del{width:38px;height:38px;font-size:18px;line-height:1;color:var(--muted);padding:0}
+
+details{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+pre{white-space:pre-wrap;word-break:break-word;margin:10px 0 0;font:inherit;font-size:14px;line-height:1.8}
+
+.bar{
+  position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
+}
+.bar .in{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.bar button{height:46px;font-weight:700;flex:1}
+.bar #copy{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.bar #wa{background:var(--wa);color:#fff;border-color:var(--wa)}
+.bar #reset{flex:0 0 auto;padding:0 14px;font-weight:400;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+
+<h1>نواقص الفرع</h1>
+
+<label class="lbl" for="shop">اسم المحل</label>
+<input id="shop" type="text" placeholder="اكتب اسم المحل" autocomplete="off">
+
+<label class="lbl" for="newItem" style="margin-top:14px">صنف تاني مش في القايمة</label>
+<div class="add">
+  <input id="newItem" type="text" placeholder="اكتب اسم الصنف" autocomplete="off">
+  <button id="addBtn" type="button">إضافة</button>
+</div>
+
+<div id="custom"></div>
+
+<details>
+  <summary>معاينة الفورم (<span id="cnt">0</span> ناقص)</summary>
+  <pre id="out"></pre>
+</details>
+
+<div id="list"></div>
+
+<div class="bar">
+  <div class="in">
+    <button id="copy" type="button">نسخ الفورم</button>
+    <button id="wa" type="button">واتساب</button>
+    <button id="reset" type="button">تصفير</button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var SECTIONS = [
+["لبن زبادي",["طبيعي 5 + 1","لايت 5 + 1","طبيعي 9 + 3","لايت 9 + 3","عرض ستار 9 + 3"]],
+["يوناني",["يوناني سادة 5%","يوناني سادة 2%","يوناني سادة زيرو","يوناني توت","يوناني ماتشا","يوناني فراولة","يوناني كراميل","يوناني باشن فروت"]],
+["165 و150",["طبيعي 165","لايت 165","150 فراولة","150 خوخ","150 توت"]],
+["رايب",["مشاريب رايب 900","رايب 425","رايب 200"]],
+["مشاريب 425",["فراولة 425","توت 425","خوخ 425","مانجا 425","بينا كولادا 425"]],
+["مشاريب 220",["فراولة 220","توت 220","خوخ 220","مانجا 220","بينا كولادا 220"]],
+["بروتين وجار",["بروتين قهوة","بروتين شوكولاتة","جار 200","جار 500"]],
+["450",["450 طبيعي","450 براميلي","450 اسطنبولي"]],
+["قطع 105",["قطع توت 105","قطع خوخ 105","قطع فراولة 105","قطع مانجا 105","قطع تارت 105"]],
+["جبنة 500",["جبنة 500 سادة","جبنة 500 زيتون","جبنة 500 اسطنبولي","جبنة 500 شيدر","جبنة 500 رومي"]],
+["جبنة 250",["جبنة 250 سادة","جبنة 250 زيتون","جبنة 250 اسطنبولي","جبنة 250 شيدر","جبنة 250 رومي"]],
+["حليب ولبن",["حليب 200 خالي","حليب 200 كامل","لبن لتر ونصف كامل","لبن لتر ونصف خالي","لبن لتر كامل","لبن لتر ونصف الدسم","لبن لتر خالي الدسم"]],
+["بيتي لتر",["عصير تفاح 1 لتر بيتي","عصير مانجا 1 لتر بيتي","عصير أناناس 1 لتر بيتي","عصير برتقال 1 لتر بيتي","عصير جوافة 1 لتر بيتي","عصير كوكتيل 1 لتر بيتي"]],
+["بيتي 235",["عصير تفاح 235 بيتي","عصير مانجا 235 بيتي","عصير أناناس 235 بيتي","عصير برتقال 235 بيتي","عصير جوافة 235 بيتي","عصير كوكتيل 235 بيتي"]],
+["مراعي لتر",["مراعي مانجا لتر","مراعي تفاح لتر","مراعي جوافة لتر","مراعي برتقال لتر","مراعي أناناس لتر"]],
+["مراعي 235",["مراعي مانجا 235","مراعي تفاح 235","مراعي جوافة 235","مراعي برتقال 235","مراعي أناناس 235"]],
+["تريتس",["تريتس 200 حليب شوكولاتة","تريتس 200 حليب موز","تريتس 200 حليب فراولة"]]
+];
+
+var missing = {};      // مفتاح الصنف -> true لو "لا يوجد"
+var extras = [];       // أصناف زودها المستخدم (كلها ناقصة)
+
+var $ = function(id){ return document.getElementById(id); };
+var listEl = $('list'), customEl = $('custom');
+
+// ---- رسم القايمة الأساسية ----
+SECTIONS.forEach(function(s, si){
+  var h = document.createElement('div');
+  h.className = 'sec'; h.textContent = s[0];
+  var g = document.createElement('div'); g.className = 'group';
+  s[1].forEach(function(name, ii){
+    var key = si + '-' + ii;
+    var row = document.createElement('div'); row.className = 'row';
+    var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = name;
+    var bt = document.createElement('div'); bt.className = 'bt';
+    var yes = document.createElement('button'); yes.type = 'button'; yes.textContent = 'يوجد'; yes.className = 'y';
+    var no = document.createElement('button'); no.type = 'button'; no.textContent = 'لا يوجد';
+    yes.onclick = function(){ delete missing[key]; yes.className = 'y'; no.className = ''; update(); };
+    no.onclick  = function(){ missing[key] = true; no.className = 'n'; yes.className = ''; update(); };
+    bt.appendChild(yes); bt.appendChild(no);
+    row.appendChild(nm); row.appendChild(bt); g.appendChild(row);
+  });
+  listEl.appendChild(h); listEl.appendChild(g);
+});
+
+// ---- الأصناف الإضافية ----
+function renderExtras(){
+  customEl.innerHTML = '';
+  if(!extras.length) return;
+  var h = document.createElement('div'); h.className = 'sec'; h.textContent = 'أصناف زودتها';
+  var g = document.createElement('div'); g.className = 'group';
+  extras.forEach(function(name, i){
+    var row = document.createElement('div'); row.className = 'row';
+    var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = name;
+    var del = document.createElement('button'); del.type = 'button'; del.className = 'del';
+    del.textContent = '×'; del.setAttribute('aria-label', 'حذف ' + name);
+    del.onclick = function(){ extras.splice(i, 1); renderExtras(); update(); };
+    row.appendChild(nm); row.appendChild(del); g.appendChild(row);
+  });
+  customEl.appendChild(h); customEl.appendChild(g);
+}
+function addExtra(){
+  var v = $('newItem').value.trim();
+  if(!v) return;
+  if(extras.indexOf(v) === -1) extras.push(v);
+  $('newItem').value = '';
+  renderExtras(); update(); $('newItem').focus();
+}
+$('addBtn').onclick = addExtra;
+$('newItem').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); addExtra(); } });
+
+// ---- بناء الفورم ----
+function build(){
+  var name = $('shop').value.trim();
+  var text = 'نواقص فرع: ' + name + '\n';
+  var count = 0;
+  SECTIONS.forEach(function(s, si){
+    var g = [];
+    s[1].forEach(function(it, ii){ if(missing[si + '-' + ii]){ g.push(it); count++; } });
+    if(g.length) text += '\n' + g.join('\n');
+  });
+  if(extras.length){
+    text += '\n' + extras.join('\n');
+    count += extras.length;
+  }
+  return { text: text, count: count };
+}
+function update(){
+  var r = build();
+  $('out').textContent = r.text;
+  $('cnt').textContent = r.count;
+  try{ localStorage.setItem('shopName', $('shop').value); }catch(e){}
+}
+$('shop').addEventListener('input', update);
+
+// ---- نسخ وواتساب وتصفير ----
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 1800);
+}
+function fallbackCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  var ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+  return ok;
+}
+$('copy').onclick = function(){
+  var text = build().text;
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(function(){ toast('تم النسخ'); },
+      function(){ toast(fallbackCopy(text) ? 'تم النسخ' : 'مقدرتش أنسخ، افتح المعاينة وانسخ منها'); });
+  }else{
+    toast(fallbackCopy(text) ? 'تم النسخ' : 'مقدرتش أنسخ، افتح المعاينة وانسخ منها');
+  }
+};
+$('wa').onclick = function(){
+  window.open('https://wa.me/?text=' + encodeURIComponent(build().text), '_blank');
+};
+$('reset').onclick = function(){
+  if(!confirm('تصفير كل الاختيارات والأصناف اللي زودتها؟')) return;
+  missing = {}; extras = [];
+  var bs = listEl.querySelectorAll('.bt');
+  for(var i = 0; i < bs.length; i++){ bs[i].children[0].className = 'y'; bs[i].children[1].className = ''; }
+  renderExtras(); update();
+};
+
+// ---- تذكّر اسم المحل ----
+try{ var saved = localStorage.getItem('shopName'); if(saved) $('shop').value = saved; }catch(e){}
+update();
+</script>
+</body>
+</html>
